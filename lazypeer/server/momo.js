@@ -1,5 +1,5 @@
 const json=(value,status=200)=>Response.json(value,{status,headers:{'Cache-Control':'no-store'}});
-const clean=(value,max=400)=>String(value??'').replace(/[\\u0000-\\u001f\\u007f]/g,' ').trim().slice(0,max);
+const clean=(value,max=400)=>String(value??'').replace(/[\x00-\x1f\x7f]/g,' ').trim().slice(0,max);
 const keyFor=env=>env.SILICONFLOW_API_KEY||env.SILICONFLOW_TRANSCRIPTION_API_KEY||'';
 
 function demoReply(text,step){
