@@ -75,8 +75,6 @@ async function transcribe(request, env) {
     form.set('file', file, file.name);
     form.set('model', model);
     form.set('response_format', 'verbose_json');
-    if (input.get('language')) form.set('language', String(input.get('language')).slice(0, 20));
-    if (input.get('prompt')) form.set('prompt', String(input.get('prompt')).slice(0, 1000));
     const smartLevel = Number(input.get('smart_level') || 0);
     if (![0, 1, 2].includes(smartLevel)) throw Error('润色等级无效');
     form.set('extra_body', JSON.stringify({smart_level: smartLevel, enable_sd: input.get('diarize') === '1', enable_dialect_trans: input.get('dialect') === '1',...(hotwords.length?{hotwords}:{})}));
@@ -131,60 +129,6 @@ async function transcribe(request, env) {
 async function summarize() {
   return json({error: '指定接口的总结能力尚未接入'}, 503);
 }
-async function englishChat(request, env) {
-  let body;
-  try { body = await request.json(); } catch { return json({error:'请求格式无效'},400); }
-  const text = String(body.text || '').trim().slice(0, 1200);
-  if (!text) return json({error:'请先说一句英语或输入一句话。'},400);
-  const key = env.SILICONFLOW_API_KEY || env.SILICONFLOW_TRANSCRIPTION_API_KEY;
-  if (!key) return json({reply: demoMomoReply(text), demo:true});
-  const model = env.MOMO_LLM_MODEL || env.SILICONFLOW_SUMMARY_MODEL || 'Qwen/Qwen3.8-27B';
-  try {
-    const response = await fetch(env.MOMO_LLM_URL || 'https://api.siliconflow.cn/v1/chat/completions', {
-      method:'POST', headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},
-      body:JSON.stringify({model,temperature:0.65,max_tokens:130,enable_thinking:false,messages:[
-        {role:'system',content:'You are Momo, a cheerful little fox who helps a 5-year-old Chinese child practice simple spoken English. The scene is a friendly fruit market. Speak directly to the child in short, natural English (usually one sentence, 3–12 words). Be warm, playful and patient. Accept imperfect English and gently model a better phrase without shaming. If the child uses Chinese, acknowledge briefly in simple English and teach one useful phrase. Keep the child in the fruit-shopping roleplay; ask at most one simple follow-up question. Do not request personal information. Return only the exact words Momo should say.'},
-        {role:'user',content:text}
-      ]})
-    });
-    const data=await response.json().catch(()=>({}));
-    if(!response.ok)return json({error:'英语对话服务暂时不可用（HTTP '+response.status+'）'},502);
-    const reply=data.choices?.[0]?.message?.content;
-    if(typeof reply!=='string'||!reply.trim())return json({error:'对话服务没有返回有效内容。'},502);
-    return json({reply:reply.trim(),demo:false});
-  } catch(error) { console.warn('Momo chat failed',error.name); return json({error:'连接英语对话服务失败，请稍后重试。'},502); }
-}
-function demoMomoReply(text) {
-  const t=text.toLowerCase();
-  if(/banana/.test(t))return 'A banana! Great choice! How many bananas?';
-  if(/apple/.test(t))return 'An apple! Lovely! Do you want a red apple?';
-  if(/orange/.test(t))return 'An orange! Yummy! One orange, please!';
-  if(/how much|price|cost/.test(t))return 'It is two dollars. Here you are!';
-  if(/thank/.test(t))return "You're welcome! Have a lovely day!";
-  if(/[\\u4e00-\\u9fff]/.test(t))return 'Great! You can say: I want an apple, please.';
-  if(/hello|hi|hey/.test(t))return 'Hello, my friend! Welcome to the fruit market!';
-  return 'Wonderful try! What fruit would you like: an apple, a banana, or an orange?';
-}
-async function englishSpeak(request, env) {
-  let body;
-  try { body=await request.json(); } catch { return json({error:'请求格式无效'},400); }
-  const text=String(body.text||'').trim().slice(0,500);
-  if(!text)return json({error:'没有可朗读的内容。'},400);
-  const key=env.MOMO_TTS_API_KEY||env.SILICONFLOW_API_KEY||env.SILICONFLOW_TRANSCRIPTION_API_KEY;
-  const endpoint=env.MOMO_TTS_URL;
-  if(!endpoint||!key)return new Response(null,{status:204});
-  try {
-    const response=await fetch(endpoint,{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({
-      model:env.MOMO_TTS_MODEL||'',
-      input:text,voice:env.MOMO_TTS_VOICE||'alloy',response_format:env.MOMO_TTS_FORMAT||'mp3',
-      ...(env.MOMO_TTS_EXTRA_JSON?JSON.parse(env.MOMO_TTS_EXTRA_JSON):{})
-    })});
-    if(!response.ok){await response.body?.cancel();return json({error:'语音合成服务暂时不可用（HTTP '+response.status+'）'},502);}
-    const audio=Buffer.from(await response.arrayBuffer());
-    return new Response(audio,{headers:{'Content-Type':response.headers.get('content-type')||'audio/mpeg','Cache-Control':'no-store'}});
-  } catch(error){console.warn('Momo TTS failed',error.name);return json({error:'连接语音合成服务失败。'},502);}
-}
-
 export async function handleRequest(request, env = process.env, workbench) {
   const {pathname, origin} = new URL(request.url);
   if (pathname === '/health') return json({ok: true, transcriptionConfigured: Boolean(env.SILICONFLOW_TRANSCRIPTION_API_KEY)});
@@ -194,15 +138,6 @@ export async function handleRequest(request, env = process.env, workbench) {
     if (pathname.startsWith('/api/vocabulary') || pathname === '/api/visit' || pathname === '/api/session' || pathname === '/api/jobs' || pathname.startsWith('/api/jobs/')) {
       return workbench ? workbench.route(request) : json({error: '任务服务尚未启动'}, 503);
     }
-    if (pathname === '/api/english/chat' && request.method === 'POST') return englishChat(request, env);
-    if (pathname === '/api/english/transcribe' && request.method === 'POST') return transcribe(request, env);
-    if (pathname === '/api/english/speak' && request.method === 'POST') return englishSpeak(request, env);
-    if (pathname === '/api/english/config' && request.method === 'GET') return json({
-      llm: Boolean(env.SILICONFLOW_API_KEY || env.SILICONFLOW_TRANSCRIPTION_API_KEY),
-      asr: Boolean(env.SILICONFLOW_TRANSCRIPTION_API_KEY),
-      tts: Boolean(env.MOMO_TTS_URL && (env.MOMO_TTS_API_KEY || env.SILICONFLOW_API_KEY || env.SILICONFLOW_TRANSCRIPTION_API_KEY)),
-      demo: !Boolean(env.SILICONFLOW_API_KEY || env.SILICONFLOW_TRANSCRIPTION_API_KEY)
-    });
     if (pathname === '/api/transcribe' && workbench) return json({error: '页面已更新，请刷新后重新提交文件'}, 426);
     if (request.method !== 'POST') return json({error: '请求方式不支持'}, 405);
     if (pathname === '/api/transcribe') return transcribe(request, env);
@@ -210,7 +145,7 @@ export async function handleRequest(request, env = process.env, workbench) {
     return json({error: '接口不存在'}, 404);
   }
   if (!['GET', 'HEAD'].includes(request.method)) return new Response(null, {status: 405});
-  const files = {'/english': ['english.html', 'text/html; charset=utf-8'], '/english/': ['english.html', 'text/html; charset=utf-8'], '/': ['index.html', 'text/html; charset=utf-8'], '/index.html': ['index.html', 'text/html; charset=utf-8'], '/logo.png': ['logo.png', 'image/png'], '/admin': ['admin.html', 'text/html; charset=utf-8'], '/recording.js': ['recording.js', 'text/javascript; charset=utf-8'],...Object.fromEntries(['live-client.js','live-transcript.js','live-audio-worklet.js','vocabulary.js'].map(name=>['/'+name,[name,'text/javascript; charset=utf-8']]))};
+  const files = {'/': ['index.html', 'text/html; charset=utf-8'], '/index.html': ['index.html', 'text/html; charset=utf-8'], '/logo.png': ['logo.png', 'image/png'], '/admin': ['admin.html', 'text/html; charset=utf-8'], '/recording.js': ['recording.js', 'text/javascript; charset=utf-8'],...Object.fromEntries(['live-client.js','live-transcript.js','live-audio-worklet.js','vocabulary.js'].map(name=>['/'+name,[name,'text/javascript; charset=utf-8']]))};
   const entry = files[pathname];
   if (!entry) return new Response('Not found', {status: 404});
   const bytes = request.method === 'HEAD' ? null : await readFile(new URL(entry[0], publicDirectory));
