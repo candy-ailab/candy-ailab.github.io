@@ -24,6 +24,20 @@ assert.equal(receivedForm.get('language'),'en');
 assert.equal(receivedForm.get('smart_level'),'0');
 assert.equal(receivedForm.get('diarize'),'0');
 
+
+const zooChat=await handlers.chat(new Request('https://example.test/api/momo/chat',{
+ method:'POST',headers:{'Content-Type':'application/json'},
+ body:JSON.stringify({text:'Hello!',step:'hello',world:'zoo'})
+}));
+assert.equal(zooChat.status,200);
+assert.match((await zooChat.json()).english,/animal park/i);
+
+const zooForm=new FormData();
+zooForm.set('file',new Blob(['tiny audio sample'],{type:'audio/webm'}),'child.webm');
+const zooAsr=await handlers.recognize(new Request('https://example.test/api/momo/transcribe?world=zoo',{method:'POST',body:zooForm}));
+assert.equal(zooAsr.status,200);
+assert.match(receivedForm.get('prompt'),/lion/i);
+
 const speech=await handlers.speak(new Request('https://example.test/api/momo/speak',{
  method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:'Hello, little friend!'})
 }));
