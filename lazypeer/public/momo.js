@@ -72,6 +72,6 @@ $('mic').addEventListener('pointerleave',()=>{if(state.recording)stopRecording()
 $('mic').addEventListener('pointercancel',stopRecording);
 $('mic').addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!state.recording){e.preventDefault();startRecording()}});
 $('mic').addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();stopRecording()}});
-$('parentOpen').onclick=()=>{$('parentDialog').showModal();$('parentStatus').textContent='正在检查服务配置…';fetch('/health').then(r=>r.json()).then(d=>{$('parentStatus').textContent=d.transcriptionConfigured?'语音识别服务已配置。TTS 如未单独配置，将使用设备英文语音。':'语音识别密钥未配置，语音输入暂不可用。';$('parentStatus').className=d.transcriptionConfigured?'parentstatus ok':'parentstatus error'}).catch(()=>$('parentStatus').textContent='暂时无法检查服务状态。')};
+$('parentOpen').onclick=()=>{$('parentDialog').showModal();$('parentStatus').textContent='正在检查服务配置…';fetch('/health').then(r=>r.json()).then(d=>{$('parentStatus').textContent=(d.transcriptionConfigured?'ASR 已配置':'ASR 未配置')+' · '+(d.momoChatConfigured?'AI 对话已配置':'AI 对话为体验模式')+' · '+(d.momoTtsConfigured?'专用 TTS 已配置':'朗读使用设备英文语音');$('parentStatus').className=d.transcriptionConfigured?'parentstatus ok':'parentstatus error'}).catch(()=>$('parentStatus').textContent='暂时无法检查服务状态。')};
 $('parentClose').onclick=$('parentDone').onclick=()=>$('parentDialog').close();
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state.recording)stopRecording()});
