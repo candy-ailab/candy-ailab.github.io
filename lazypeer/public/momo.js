@@ -12,7 +12,7 @@ function updateStars(){ $('starCount').textContent=state.stars }
 function setStage(){
  const stage=stages[state.step];$('sceneLabel').textContent=stage.label;$('guideTitle').textContent=stage.title;$('guideText').textContent=stage.guide;$('bubble').textContent=stage.bubble;$('transcript').textContent='你说的话会显示在这里……';$('next').disabled=true;
  $('actions').replaceChildren(...stage.cards.map(([emoji,phrase,zh])=>{const b=document.createElement('button');b.className='saycard';b.dataset.say=phrase;const icon=document.createElement('span');icon.textContent=emoji;const strong=document.createElement('b');strong.textContent=phrase;const small=document.createElement('small');small.textContent=zh;const listen=document.createElement('i');listen.textContent='🔊 听一听';b.append(icon,strong,small,listen);return b}));
- [...$('steps').children].forEach((node,index)=>{if(node.tagName==='SPAN'){node.classList.toggle('active',index===state.step)}});
+ let stepIndex=0;[...$('steps').children].forEach(node=>{if(node.tagName==='SPAN')node.classList.toggle('active',stepIndex++===state.step)});
 }
 function speak(text){
  if(!text)return;
@@ -65,7 +65,7 @@ function finish(){
 }
 $('start').onclick=start;$('again').onclick=start;$('backHome').onclick=()=>{$('finish').classList.add('hidden');$('welcome').classList.remove('hidden')};
 $('next').onclick=advance;$('skip').onclick=()=>{state.stars=Math.max(0,state.stars);advance()};
-$('actions').addEventListener('click',e=>{const card=e.target.closest('[data-say]');if(!card)return;const phrase=card.dataset.say;speak(phrase);$('transcript').textContent='跟 Momo 一起说：'+phrase;$('next').disabled=false});
+$('actions').addEventListener('click',e=>{const card=e.target.closest('[data-say]');if(!card)return;const phrase=card.dataset.say;speak(phrase);$('transcript').textContent='跟着 Momo 一起说：'+phrase;$('next').disabled=true});
 $('mic').addEventListener('pointerdown',e=>{if(e.button!==0)return;e.preventDefault();startRecording()});
 $('mic').addEventListener('pointerup',e=>{e.preventDefault();stopRecording()});
 $('mic').addEventListener('pointerleave',()=>{if(state.recording)stopRecording()});
