@@ -56,7 +56,7 @@ async function finishRecording(){
  const blob=new Blob(state.chunks,{type:state.recorder?.mimeType||'audio/webm'});if(!blob.size){$('micLabel').textContent='按住说话';toast('没有录到声音，再试一次吧。');return}
  const form=new FormData();form.set('file',blob,'momo-child-audio.webm');
  try{
-  const r=await fetch('/api/momo/transcribe',{method:'POST',body:form});const data=await r.json();if(!r.ok)throw Error(data.error||'没有听清楚。');
+  const r=await fetch('/api/momo/transcribe?world='+encodeURIComponent(state.world),{method:'POST',body:form});const data=await r.json();if(!r.ok)throw Error(data.error||'没有听清楚。');
   const text=(data.text||'').trim();if(!text)throw Error('没有听清楚，再说慢一点试试。');
   $('voiceHint').textContent='听到了！';await talk(text);
  }catch(error){$('transcript').textContent=error.message;toast(error.message||'没有听清，再试一次吧。')}
