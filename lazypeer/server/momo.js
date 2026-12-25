@@ -54,7 +54,7 @@ export function createMomoHandlers({env={},transcribe}={}){
   const key=env.MOMO_TTS_API_KEY||keyFor(env);
   if(!endpoint||!key)return new Response(null,{status:204});
   try{
-   const payload={model:env.MOMO_TTS_MODEL||'FunAudioLLM/CosyVoice2-0.5B',input:text,voice:env.MOMO_TTS_VOICE||'anna',response_format:env.MOMO_TTS_FORMAT||'mp3',speed:Number(env.MOMO_TTS_SPEED||0.9)};
+   const payload={input:text,response_format:env.MOMO_TTS_FORMAT||'mp3',speed:Number(env.MOMO_TTS_SPEED||0.9),...(env.MOMO_TTS_MODEL?{model:env.MOMO_TTS_MODEL}:{}),...(env.MOMO_TTS_VOICE?{voice:env.MOMO_TTS_VOICE}:{})};
    const response=await fetch(endpoint,{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(25000)});
    if(!response.ok){await response.body?.cancel();console.warn('Momo TTS HTTP',response.status);return new Response(null,{status:204})}
    const bytes=Buffer.from(await response.arrayBuffer());
