@@ -41,7 +41,7 @@ MOMO_TTS_FORMAT=mp3
 MOMO_TTS_SPEED=0.9
 ```
 
-`MOMO_TTS_URL` 必须填写服务商的完整语音合成接口地址；模型名、音色名和格式必须与现有 TTS 服务商的接口文档一致。TTS 密钥优先使用 `MOMO_TTS_API_KEY`，未填写时复用现有 `SILICONFLOW_API_KEY` 或 `SILICONFLOW_TRANSCRIPTION_API_KEY`。
+`MOMO_TTS_URL` 必须填写服务商的完整语音合成接口地址；模型名、音色名和格式必须与现有 Xing-Audio4.0-TTS OpenAI-style 适配器的接口文档一致；仓库中目前没有该适配器的 endpoint 和具体 voice/model ID，因此不要猜测填写。TTS 密钥优先使用 `MOMO_TTS_API_KEY`，未填写时复用现有 `SILICONFLOW_API_KEY` 或 `SILICONFLOW_TRANSCRIPTION_API_KEY`。
 
 ## 部署步骤
 
