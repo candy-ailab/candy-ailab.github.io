@@ -5,6 +5,7 @@ import {fileURLToPath} from 'node:url';
 import {Workbench} from './workbench.js';
 import {normalizeHotwords} from './vocabulary.js';
 import {attachStreaming} from './streaming.js';
+import {createMomoHandlers} from './momo.js';
 import {request as httpsRequest} from 'node:https';
 
 const publicDirectory = new URL('../public/', import.meta.url);
@@ -75,6 +76,8 @@ async function transcribe(request, env) {
     form.set('file', file, file.name);
     form.set('model', model);
     form.set('response_format', 'verbose_json');
+    if (input.get('language')) form.set('language', String(input.get('language')).slice(0, 20));
+    if (input.get('prompt')) form.set('prompt', String(input.get('prompt')).slice(0, 1000));
     const smartLevel = Number(input.get('smart_level') || 0);
     if (![0, 1, 2].includes(smartLevel)) throw Error('润色等级无效');
     form.set('extra_body', JSON.stringify({smart_level: smartLevel, enable_sd: input.get('diarize') === '1', enable_dialect_trans: input.get('dialect') === '1',...(hotwords.length?{hotwords}:{})}));
@@ -131,10 +134,14 @@ async function summarize() {
 }
 export async function handleRequest(request, env = process.env, workbench) {
   const {pathname, origin} = new URL(request.url);
-  if (pathname === '/health') return json({ok: true, transcriptionConfigured: Boolean(env.SILICONFLOW_TRANSCRIPTION_API_KEY)});
+  if (pathname === '/health') return json({ok: true, transcriptionConfigured: Boolean(env.SILICONFLOW_TRANSCRIPTION_API_KEY), momoChatConfigured: Boolean(env.SILICONFLOW_API_KEY || env.SILICONFLOW_TRANSCRIPTION_API_KEY), momoTtsConfigured: Boolean(env.MOMO_TTS_URL)});
   if (pathname.startsWith('/api/')) {
     if (request.headers.get('origin') && request.headers.get('origin') !== origin) return json({error: '请求来源无效'}, 403);
     if (pathname.startsWith('/api/admin/')) return workbench ? workbench.analytics.route(request) : json({error: '统计服务尚未启动'}, 503);
+    const momo = createMomoHandlers({env, transcribe});
+    if (pathname === '/api/momo/chat' && request.method === 'POST') return momo.chat(request);
+    if (pathname === '/api/momo/transcribe' && request.method === 'POST') return momo.recognize(request);
+    if (pathname === '/api/momo/speak' && request.method === 'POST') return momo.speak(request);
     if (pathname.startsWith('/api/vocabulary') || pathname === '/api/visit' || pathname === '/api/session' || pathname === '/api/jobs' || pathname.startsWith('/api/jobs/')) {
       return workbench ? workbench.route(request) : json({error: '任务服务尚未启动'}, 503);
     }
@@ -145,7 +152,7 @@ export async function handleRequest(request, env = process.env, workbench) {
     return json({error: '接口不存在'}, 404);
   }
   if (!['GET', 'HEAD'].includes(request.method)) return new Response(null, {status: 405});
-  const files = {'/': ['index.html', 'text/html; charset=utf-8'], '/index.html': ['index.html', 'text/html; charset=utf-8'], '/logo.png': ['logo.png', 'image/png'], '/admin': ['admin.html', 'text/html; charset=utf-8'], '/recording.js': ['recording.js', 'text/javascript; charset=utf-8'],...Object.fromEntries(['live-client.js','live-transcript.js','live-audio-worklet.js','vocabulary.js'].map(name=>['/'+name,[name,'text/javascript; charset=utf-8']]))};
+  const files = {'/momo': ['momo.html', 'text/html; charset=utf-8'], '/momo/': ['momo.html', 'text/html; charset=utf-8'], '/momo.html': ['momo.html', 'text/html; charset=utf-8'], '/momo.js': ['momo.js', 'text/javascript; charset=utf-8'], '/momo.css': ['momo.css', 'text/css; charset=utf-8'], '/': ['index.html', 'text/html; charset=utf-8'], '/index.html': ['index.html', 'text/html; charset=utf-8'], '/logo.png': ['logo.png', 'image/png'], '/admin': ['admin.html', 'text/html; charset=utf-8'], '/recording.js': ['recording.js', 'text/javascript; charset=utf-8'],...Object.fromEntries(['live-client.js','live-transcript.js','live-audio-worklet.js','vocabulary.js'].map(name=>['/'+name,[name,'text/javascript; charset=utf-8']]))};
   const entry = files[pathname];
   if (!entry) return new Response('Not found', {status: 404});
   const bytes = request.method === 'HEAD' ? null : await readFile(new URL(entry[0], publicDirectory));
