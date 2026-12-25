@@ -20,7 +20,7 @@ export function createMomoHandlers({env={},transcribe}={}){
   const history=Array.isArray(body.history)?body.history.slice(-6).map(item=>({role:item?.role==='assistant'?'assistant':'user',content:clean(item?.content,300)})).filter(item=>item.content):[];
   const key=keyFor(env);
   if(!key)return json({...demoReply(childText,step),demo:true});
-  const model=env.MOMO_LLM_MODEL||env.SILICONFLOW_CHAT_MODEL||'Qwen/Qwen2.5-7B-Instruct';
+  const model=env.MOMO_LLM_MODEL||env.SILICONFLOW_CHAT_MODEL||env.SILICONFLOW_SUMMARY_MODEL||'Qwen/Qwen2.5-7B-Instruct';
   try{
    const response=await fetch(env.MOMO_LLM_URL||'https://api.siliconflow.cn/v1/chat/completions',{
     method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},
@@ -54,7 +54,7 @@ export function createMomoHandlers({env={},transcribe}={}){
   const key=env.MOMO_TTS_API_KEY||keyFor(env);
   if(!endpoint||!key)return new Response(null,{status:204});
   try{
-   const payload={model:env.MOMO_TTS_MODEL||'FunAudioLLM/CosyVoice2-0.5B',input:text,voice:env.MOMO_TTS_VOICE||'彤彤',response_format:env.MOMO_TTS_FORMAT||'mp3',speed:Number(env.MOMO_TTS_SPEED||0.9)};
+   const payload={model:env.MOMO_TTS_MODEL||'FunAudioLLM/CosyVoice2-0.5B',input:text,voice:env.MOMO_TTS_VOICE||'anna',response_format:env.MOMO_TTS_FORMAT||'mp3',speed:Number(env.MOMO_TTS_SPEED||0.9)};
    const response=await fetch(endpoint,{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(25000)});
    if(!response.ok){await response.body?.cancel();console.warn('Momo TTS HTTP',response.status);return new Response(null,{status:204})}
    const bytes=Buffer.from(await response.arrayBuffer());
