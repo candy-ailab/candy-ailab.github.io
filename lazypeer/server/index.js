@@ -172,7 +172,7 @@ async function englishSpeak(request, env) {
   if(!text)return json({error:'没有可朗读的内容。'},400);
   const key=env.MOMO_TTS_API_KEY||env.SILICONFLOW_API_KEY||env.SILICONFLOW_TRANSCRIPTION_API_KEY;
   const endpoint=env.MOMO_TTS_URL;
-  if(!endpoint||!key)return json({browserFallback:true},204);
+  if(!endpoint||!key)return new Response(null,{status:204});
   try {
     const response=await fetch(endpoint,{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({
       model:env.MOMO_TTS_MODEL||'',
