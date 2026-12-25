@@ -2,8 +2,15 @@ const json=(value,status=200)=>Response.json(value,{status,headers:{'Cache-Contr
 const clean=(value,max=400)=>String(value??'').replace(/[\x00-\x1f\x7f]/g,' ').trim().slice(0,max);
 const keyFor=env=>env.SILICONFLOW_API_KEY||env.SILICONFLOW_TRANSCRIPTION_API_KEY||'';
 
-function demoReply(text,step){
+function demoReply(text,step,world='fruit'){
  const t=text.toLowerCase();
+ if(world==='zoo'){
+  if(/hello|hi|hey/.test(t))return {english:'Hello, little explorer! Welcome to the animal park!',translation:'你好呀，小小探险家！欢迎来到动物乐园！',praise:'You said hello! High five!',next:'Can you say: Hello, lion?'};
+  if(/lion|elephant|giraffe|monkey|zebra|panda|animal|see/.test(t))return {english:'Wow! I see an animal too! Say: I see a lion.',translation:'哇！我也看到动物啦！试着说：我看到一只狮子。',praise:'Great animal spotting!',next:'Which animal do you like?'};
+  if(/big|small|funny|tall|long/.test(t))return {english:'That is a great description! The elephant is big!',translation:'描述得真好！大象很大！',praise:'You described an animal!',next:'Can you say: The elephant is big?'};
+  if(/bye|goodbye|see you|thank/.test(t))return {english:'Goodbye, animal friends! See you again!',translation:'和动物朋友说再见啦！下次再来玩！',praise:'You finished the zoo adventure!',next:'Let’s wave goodbye!'};
+  return {english:'Wonderful try! What animal can you see?',translation:'试得真棒！你看到了什么动物呢？',praise:'I love how you tried!',next:'Try saying: I see a monkey.'};
+ }
  if(/hello|hi|hey/.test(t))return {english:"Hello, little shopper! Welcome to my fruit shop!",translation:"你好呀，小顾客！欢迎来到我的水果店！",praise:"You said hello! High five!",next:"Choose a fruit: apple, banana, or orange."};
  if(/apple|banana|orange|grape|strawber|watermelon|fruit|want|like/.test(t))return {english:"Great choice! Say: I want an apple, please.",translation:"选得真好！试着说：我想要一个苹果。",praise:"Lovely speaking!",next:"Can you say: I want an apple, please?"};
  if(/how much|price|cost|money|dollar/.test(t))return {english:"It's two dollars. Here you are!",translation:"两个金币！给你水果。",praise:"You asked the price!",next:"Say: Thank you, Momo!"};
@@ -20,7 +27,7 @@ export function createMomoHandlers({env={},transcribe}={}){
   const step=clean(body.step,30)||'hello';
   const history=Array.isArray(body.history)?body.history.slice(-6).map(item=>({role:item?.role==='assistant'?'assistant':'user',content:clean(item?.content,300)})).filter(item=>item.content):[];
   const key=keyFor(env);
-  if(!key)return json({...demoReply(childText,step),demo:true});
+  if(!key)return json({...demoReply(childText,step,world),demo:true});
   const model=env.MOMO_LLM_MODEL||env.SILICONFLOW_CHAT_MODEL||env.SILICONFLOW_SUMMARY_MODEL||'Qwen/Qwen2.5-7B-Instruct';
   try{
    const response=await fetch(env.MOMO_LLM_URL||'https://api.siliconflow.cn/v1/chat/completions',{
