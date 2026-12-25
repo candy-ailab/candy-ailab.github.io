@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fff5df"><title>Momo World · 和小狐狸一起说英语</title>
+<meta name="description" content="4–6岁幼儿英语口语启蒙。进入Momo水果市场，用语音和AI小狐狸一起玩、一起说。">
+<link rel="stylesheet" href="/momo.css">
+</head>
+<body>
+<header class="topbar"><a class="brand" href="/" aria-label="返回 LazyPeer"><span class="brandfox">🦊</span><span>Momo World<small>PLAY · SPEAK · GROW</small></span></a><div class="topright"><span class="age">Ages 4–6</span><button id="parentOpen" class="parentlink">家长入口</button></div></header>
+<main>
+<section class="welcome" id="welcome">
+ <div class="welcome-copy"><span class="eyebrow">✨ YOUR LITTLE ENGLISH ADVENTURE</span><h1>今天，去 Momo 的<br><em>水果市场冒险！</em></h1><p>和小狐狸 Momo 一起买水果、问价格、交朋友。大胆开口就能收集星星！</p><button class="primary start" id="start">出发！开始冒险 <span>→</span></button><div class="promise">🎤 以语音互动为主　·　🌱 不怕说错　·　⭐ 每次 5 分钟</div></div>
+ <div class="welcome-art"><div class="sun"></div><div class="cloud cloud1"></div><div class="cloud cloud2"></div><div class="hill"></div><div class="welcome-fox">🦊</div><div class="welcome-fruits">🍎 🍌 🍊 🍓</div><div class="sign">MOMO'S<br>WORLD</div></div>
+</section>
+<section class="game hidden" id="game">
+ <div class="gamehead"><div><span class="eyebrow">MOMO WORLD · FRUIT MARKET</span><h2>水果市场 <small id="sceneLabel">第一站 · 打招呼</small></h2></div><div class="stars" aria-live="polite">⭐ <b id="starCount">0</b><span> / 5</span></div></div>
+ <div class="world">
+  <div class="sky"><div class="sun"></div><div class="cloud cloud1"></div><div class="cloud cloud2"></div><div class="shop"><div class="awning"><span>🍊</span><b>MOMO'S FRUIT SHOP</b><span>🍎</span></div><div class="shopwindow"><div class="shelf"><span>🍎</span><span>🍌</span><span>🍊</span><span>🍇</span><span>🍓</span><span>🍉</span></div><div class="counter"></div></div></div><div class="path"></div>
+   <div class="momo" id="momo"><div class="bubble" id="bubble">Hello, friend! Welcome!</div><div class="fox" aria-label="Momo the fox">🦊</div><div class="momo-name">Momo</div></div>
+   <div class="basket">🧺</div>
+  </div>
+  <div class="gamepanel">
+   <div class="guide"><div class="guide-icon">🗣️</div><div><b id="guideTitle">Say hello to Momo!</b><p id="guideText">先和 Momo 打个招呼吧。点击麦克风，说一句 Hello!</p></div></div>
+   <div class="actions" id="actions">
+    <button class="saycard" data-say="Hello, Momo!"><span>👋</span><b>Hello, Momo!</b><small>你好，Momo！</small><i>🔊 听一听</i></button>
+    <button class="saycard" data-say="How are you?"><span>😊</span><b>How are you?</b><small>你好吗？</small><i>🔊 听一听</i></button>
+   </div>
+   <div class="voicebar"><button id="mic" class="mic"><span class="micicon">🎙️</span><b id="micLabel">按住说话</b></button><div class="voicehint" id="voiceHint">按住麦克风开始说，松开后 Momo 就会听你说话。</div></div>
+   <div class="transcript" id="transcript" aria-live="polite">你说的话会显示在这里……</div>
+   <div class="nextrow"><button id="skip" class="quiet">先跳过</button><button id="next" class="primary" disabled>继续冒险 →</button></div>
+  </div>
+ </div>
+ <div class="steps" id="steps"><span class="active">1 打招呼</span><i></i><span>2 选水果</span><i></i><span>3 问价格</span><i></i><span>4 说谢谢</span></div>
+</section>
+<section class="finish hidden" id="finish"><div class="finish-emoji">🏆</div><span class="eyebrow">MISSION COMPLETE</span><h2>太棒啦，小小英语冒险家！</h2><p>Momo 已经把水果市场的星星都送给你啦。</p><div class="report" id="report"></div><button id="again" class="primary">再玩一次 ↻</button><button id="backHome" class="quiet">回到 Momo World</button></section>
+</main>
+<dialog id="parentDialog"><div class="dialoghead"><b>给家长的小提示</b><button id="parentClose" aria-label="关闭">×</button></div><p>这是一个为 4–6 岁孩子设计的 5 分钟英语口语小游戏。孩子通过听、说、选择和角色扮演完成水果市场任务。</p><ul><li>建议家长陪同体验，帮助孩子打开麦克风权限。</li><li>鼓励孩子尝试表达，不要求一次说得完全准确。</li><li>本次 MVP 不要求注册，不收集孩子姓名等身份信息；录音只用于即时识别，不保存为学习档案。</li><li>语音识别与语音合成效果取决于浏览器和服务端配置；若未配置专用 TTS，会使用设备自带英文朗读。</li></ul><div class="parentstatus" id="parentStatus">服务状态检查中…</div><button id="parentDone" class="primary">知道啦</button></dialog>
+<div class="toast" id="toast" role="status"></div>
+<script src="/momo.js" defer></script>
+</body></html>
