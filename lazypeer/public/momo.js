@@ -23,7 +23,7 @@ function markWords(text){const words=['hello','apple','banana','orange','please'
 async function talk(text){
  $('transcript').textContent='你说：'+text;state.turns++;markWords(text);addHistory('user',text);$('mic').disabled=true;$('micLabel').textContent='Momo 正在想…';
  try{
-  const response=await fetch('/api/momo/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,step:stages[state.step].key,history:state.history})});
+  const response=await fetch('/api/momo/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,step:stages[state.step].key,history:state.history.slice(0,-1)})});
   const data=await response.json();if(!response.ok)throw Error(data.error||'Momo 暂时没有听清。');
   const line=data.english||'Wonderful! Let’s try again!';$('bubble').textContent=line;addHistory('assistant',line);if(data.praise)toast(data.praise);
   $('guideText').textContent=(data.translation?data.translation+' ':'')+(data.next||'你可以继续试一试！');
