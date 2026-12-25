@@ -10,13 +10,13 @@
 <header class="topbar"><a class="brand" href="/" aria-label="返回 LazyPeer"><span class="brandfox">🦊</span><span>Momo World<small>PLAY · SPEAK · GROW</small></span></a><div class="topright"><span class="age">Ages 4–6</span><button id="parentOpen" class="parentlink">家长入口</button></div></header>
 <main>
 <section class="welcome" id="welcome">
- <div class="welcome-copy"><span class="eyebrow">✨ YOUR LITTLE ENGLISH ADVENTURE</span><h1>今天，去 Momo 的<br><em>水果市场冒险！</em></h1><p>和小狐狸 Momo 一起买水果、问价格、交朋友。大胆开口就能收集星星！</p><button class="primary start" id="start">出发！开始冒险 <span>→</span></button><div class="promise">🎤 以语音互动为主　·　🌱 不怕说错　·　⭐ 每次 5 分钟</div></div>
+ <div class="welcome-copy"><span class="eyebrow">✨ YOUR LITTLE ENGLISH ADVENTURE</span><h1>今天，去 Momo 的<br><em>水果市场冒险！</em></h1><p>和小狐狸 Momo 一起买水果、问价格、交朋友。大胆开口就能收集星星！</p><div class="world-choices"><button class="world-choice" id="startFruit"><span class="choice-art">🍎🍌🍊</span><b>水果市场</b><small>买水果 · 学会礼貌表达</small><i>开始冒险 →</i></button><button class="world-choice" id="startZoo"><span class="choice-art">🦁🐘🦒</span><b>动物乐园</b><small>看动物 · 描述你发现的朋友</small><i>开始冒险 →</i></button></div><div class="promise">🎤 以语音互动为主　·　🌱 不怕说错　·　⭐ 每次 5 分钟</div></div>
  <div class="welcome-art"><div class="sun"></div><div class="cloud cloud1"></div><div class="cloud cloud2"></div><div class="hill"></div><div class="welcome-fox">🦊</div><div class="welcome-fruits">🍎 🍌 🍊 🍓</div><div class="sign">MOMO'S<br>WORLD</div></div>
 </section>
 <section class="game hidden" id="game">
- <div class="gamehead"><div><span class="eyebrow">MOMO WORLD · FRUIT MARKET</span><h2>水果市场 <small id="sceneLabel">第一站 · 打招呼</small></h2></div><div class="stars" aria-live="polite">⭐ <b id="starCount">0</b><span> / 5</span></div></div>
+ <div class="gamehead"><div><span class="eyebrow">MOMO WORLD · FRUIT MARKET</span><h2 id="worldTitle">水果市场 <small id="sceneLabel">第一站 · 打招呼</small></h2></div><div class="stars" aria-live="polite">⭐ <b id="starCount">0</b><span> / 5</span></div></div>
  <div class="world">
-  <div class="sky"><div class="sun"></div><div class="cloud cloud1"></div><div class="cloud cloud2"></div><div class="shop"><div class="awning"><span>🍊</span><b>MOMO'S FRUIT SHOP</b><span>🍎</span></div><div class="shopwindow"><div class="shelf"><span>🍎</span><span>🍌</span><span>🍊</span><span>🍇</span><span>🍓</span><span>🍉</span></div><div class="counter"></div></div></div><div class="path"></div>
+  <div class="sky"><div class="sun"></div><div class="cloud cloud1"></div><div class="cloud cloud2"></div><div class="shop"><div class="awning"><span>🍊</span><b>MOMO'S FRUIT SHOP</b><span>🍎</span></div><div class="shopwindow"><div class="shelf" id="shelfFruits"><span>🍎</span><span>🍌</span><span>🍊</span><span>🍇</span><span>🍓</span><span>🍉</span></div><div class="counter"></div></div></div><div class="path"></div>
    <div class="momo" id="momo"><div class="bubble" id="bubble">Hello, friend! Welcome!</div><div class="fox" aria-label="Momo the fox">🦊</div><div class="momo-name">Momo</div></div>
    <div class="basket">🧺</div>
   </div>
