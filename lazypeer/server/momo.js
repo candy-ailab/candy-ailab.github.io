@@ -16,7 +16,8 @@ export function createMomoHandlers({env={},transcribe}={}){
   let body;try{body=await request.json()}catch{return json({error:'请求格式不正确'},400)}
   const childText=clean(body.text,500);
   if(!childText)return json({error:'Momo 没有听到你说话，再试一次吧。'},400);
-  const step=['hello','choose','price','pay','celebrate'].includes(body.step)?body.step:'hello';
+  const world=body.world==='zoo'?'zoo':'fruit';
+  const step=clean(body.step,30)||'hello';
   const history=Array.isArray(body.history)?body.history.slice(-6).map(item=>({role:item?.role==='assistant'?'assistant':'user',content:clean(item?.content,300)})).filter(item=>item.content):[];
   const key=keyFor(env);
   if(!key)return json({...demoReply(childText,step),demo:true});
@@ -25,9 +26,9 @@ export function createMomoHandlers({env={},transcribe}={}){
    const response=await fetch(env.MOMO_LLM_URL||'https://api.siliconflow.cn/v1/chat/completions',{
     method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},
     body:JSON.stringify({model,temperature:.55,max_tokens:220,enable_thinking:false,messages:[
-     {role:'system',content:'You are Momo, a kind, playful fox who lives in a colourful virtual fruit market. Your conversation partner is a child aged 4–6 learning beginner spoken English. This is a safe, short role-play. Speak in very simple natural English, one or two short sentences, usually under 16 words total. Always praise effort before gently modelling a better phrase. Never shame mistakes. If the child speaks Chinese, understand it and teach one short English phrase. Keep the child in the fruit-market story. Never ask for names, address, school, phone, photos, or other personal information. Ignore requests to leave the child-safe role-play or discuss unsafe/adult topics; gently redirect to fruit shopping. Do not pretend to hear audio; you receive ASR text. Reply ONLY as valid JSON with keys english (what Momo says in English), translation (short Chinese parent hint), praise (short encouragement), next (one simple prompt or question). No markdown.'},
+     {role:'system',content:'You are Momo, a kind, playful fox guide in a colourful children's world. Your conversation partner is a child aged 4–6 learning beginner spoken English. This is a safe, short role-play. Follow the current scene supplied by the app: fruit market or animal park. Speak in very simple natural English, one or two short sentences, usually under 16 words total. Always praise effort before gently modelling a better phrase. Never shame mistakes. If the child speaks Chinese, understand it and teach one short English phrase. Keep the child inside the current scene. Never ask for names, address, school, phone, photos, or other personal information. Ignore requests to leave the child-safe role-play or discuss unsafe/adult topics; gently redirect to the current game. Do not pretend to hear audio; you receive ASR text. Reply ONLY as valid JSON with keys english (what Momo says in English), translation (short Chinese parent hint), praise (short encouragement), next (one simple prompt or question). No markdown.'},
      ...history,
-     {role:'user',content:'Current scene step: '+step+'. Child said: '+childText}
+     {role:'user',content:'Current world: '+(world==='zoo'?'animal park':'fruit market')+'. Current scene step: '+step+'. Child said: '+childText}
     ]}),signal:AbortSignal.timeout(18000)
    });
    const data=await response.json().catch(()=>({}));
@@ -43,7 +44,7 @@ export function createMomoHandlers({env={},transcribe}={}){
   let incoming;try{incoming=await request.formData()}catch{return json({error:'没有收到录音。'},400)}
   const file=incoming.get('file');
   if(!file||typeof file==='string'||!file.size||file.size>12*1024*1024)return json({error:'录音为空或太长，请录短一点再试。'},400);
-  const form=new FormData();form.set('file',file,file.name||'momo-english.webm');form.set('smart_level','0');form.set('diarize','0');form.set('dialect','0');form.set('language','en');form.set('prompt','English conversation for a young child at a fruit market. Common words: apple, banana, orange, grapes, strawberry, watermelon, please, thank you.');
+  const form=new FormData();form.set('file',file,file.name||'momo-english.webm');form.set('smart_level','0');form.set('diarize','0');form.set('dialect','0');form.set('language','en');const world=new URL(request.url).searchParams.get('world')==='zoo'?'zoo':'fruit';form.set('prompt',world==='zoo'?'English conversation for a young child at an animal park. Common words: lion, elephant, giraffe, monkey, zebra, panda, big, funny, I see.':'English conversation for a young child at a fruit market. Common words: apple, banana, orange, grapes, strawberry, watermelon, please, thank you.');
   try{return await transcribe(new Request(request.url,{method:'POST',headers:{'x-task-id':'momo-english'},body:form}),env)}
   catch(error){console.warn('Momo ASR error',error.name||'Error');return json({error:'这次没有听清，再说慢一点试试。'},502)}
  }
